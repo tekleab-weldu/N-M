@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1a140e">
+<title>Nrayo &amp; Melat — A Wedding in Addis Ababa</title>
+<meta name="description" content="The wedding of Nrayo &amp; Melat — Addis Ababa, 1–4 August 2026. Schedule, venues, travel and more.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&family=Noto+Sans+Ethiopic:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+
+<style>
+/* ============================================================
+   DESIGN TOKENS — "Wax & Gold"
+   ============================================================ */
+:root{
+  --ivory:#fbf6ec;
+  --ivory-2:#f6efe0;
+  --cream:#f1e7d3;
+  --parchment:#efe4cd;
+  --champagne:#e6d3a8;
+  --champagne-soft:#ecdcb9;
+  --gold:#c9a24b;
+  --gold-lt:#e3c787;
+  --gold-deep:#9b7522;
+  --gold-ink:#8a6418;
+  --espresso:#1a140e;
+  --espresso-2:#241a10;
+  --cocoa:#2c2117;
+  --ink:#3a3026;
+  --ink-soft:#5d5042;
+  --muted:#8c7c64;
+  --blush:#d7a99f;       /* faint romantic accent, used sparingly */
+  --line:rgba(155,117,34,.26);
+  --line-soft:rgba(155,117,34,.16);
+
+  --display:'Fraunces',Georgia,serif;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --util:'Jost',system-ui,sans-serif;
+  --ethio:'Noto Sans Ethiopic',serif;
+
+  --maxw:1180px;
+  --gold-grad:linear-gradient(105deg,var(--gold-deep) 0%,var(--gold) 42%,var(--gold-lt) 70%,var(--gold) 100%);
+  --shadow-soft:0 18px 50px -22px rgba(60,44,16,.5);
+  --shadow-card:0 24px 60px -30px rgba(60,44,16,.55);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--serif);
+  background:var(--ivory);
+  color:var(--ink);
+  font-size:19px;
+  line-height:1.7;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body.lock{overflow:hidden;height:100vh}
+
+/* language display */
+.en,.ti{display:none}
+body.lang-en .en{display:revert}
+body.lang-ti .ti{display:revert}
+body.lang-ti :where(h1,h2,h3,h4,p,span,a,div,button,em,strong){font-family:var(--ethio)}
+body.lang-ti{font-family:var(--ethio)}
+
+::selection{background:rgba(201,162,75,.28);color:var(--cocoa)}
+
+a{color:inherit}
+img{max-width:100%;display:block}
+
+/* ============================================================
+   AMBIENT BACKGROUND
+   ============================================================ */
+.bg-field{position:fixed;inset:0;z-index:-3;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 8%,rgba(230,211,168,.55),transparent 60%),
+    radial-gradient(ellipse 55% 45% at 88% 18%,rgba(201,162,75,.20),transparent 55%),
+    radial-gradient(ellipse 70% 60% at 80% 92%,rgba(236,220,185,.55),transparent 60%),
+    radial-gradient(ellipse 50% 50% at 10% 95%,rgba(215,169,159,.16),transparent 55%),
+    linear-gradient(165deg,var(--ivory) 0%,var(--ivory-2) 55%,var(--cream) 100%);
+}
+.bg-grain{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E");
+}
+/* gold dust canvas (three.js) */
+#dust{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
+#dust.on{opacity:1}
+
+/* ============================================================
+   CUSTOM CURSOR GLOW
+   ============================================================ */
+.cursor-glow{position:fixed;top:0;left:0;width:520px;height:520px;border-radius:50%;
+  pointer-events:none;z-index:90;transform:translate(-50%,-50%);opacity:0;transition:opacity .5s ease;
+  background:radial-gradient(circle,rgba(201,162,75,.16),rgba(201,162,75,.05) 40%,transparent 70%);
+  mix-blend-mode:multiply;will-change:transform}
+@media (hover:hover) and (pointer:fine){.cursor-glow.on{opacity:1}}
+
+/* ============================================================
+   LOADER
+   ============================================================ */
+#loader{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:30px;
+  background:radial-gradient(ellipse at 50% 40%,#2a1f12,var(--espresso) 70%);
+  transition:opacity 1.1s ease,visibility 1.1s ease}
+#loader.gone{opacity:0;visibility:hidden}
+.loader-mono{width:128px;height:128px}
+.loader-mono path,.loader-mono circle,.loader-mono line{
+  stroke:var(--gold-lt);fill:none;stroke-width:1.4;
+  stroke-dasharray:var(--len,400);stroke-dashoffset:var(--len,400)}
+.loader-mono text{fill:var(--gold-lt);opacity:0}
+.loader-word{font-family:var(--util);letter-spacing:.55em;text-transform:uppercase;
+  font-size:11px;color:rgba(230,211,168,.66);padding-left:.55em;opacity:0}
+.loader-bar{width:170px;height:1px;background:rgba(230,211,168,.2);overflow:hidden;border-radius:2px}
+.loader-bar i{display:block;height:100%;width:0;background:var(--gold-grad)}
+
+/* ============================================================
+   TOP NAV
+   ============================================================ */
+.topnav{position:fixed;top:0;left:0;right:0;z-index:120;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px clamp(18px,4vw,46px);
+  transition:background .5s ease,backdrop-filter .5s ease,padding .5s ease,box-shadow .5s ease;
+  opacity:0;pointer-events:none}
+.topnav.show{opacity:1;pointer-events:auto}
+.topnav.solid{background:rgba(251,246,236,.78);backdrop-filter:blur(14px) saturate(1.1);
+  -webkit-backdrop-filter:blur(14px) saturate(1.1);border-bottom:1px solid var(--line-soft);
+  padding-top:12px;padding-bottom:12px;box-shadow:0 8px 30px -24px rgba(60,44,16,.6)}
+.nav-mono{display:flex;align-items:center;gap:11px;cursor:pointer;background:none;border:0;font:inherit;color:inherit}
+.nav-mono svg{width:38px;height:38px}
+.nav-mono .nm-name{font-family:var(--display);font-size:18px;letter-spacing:.02em;
+  background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;font-weight:500}
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-links{display:flex;gap:26px}
+.nav-links a{font-family:var(--util);font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  text-decoration:none;color:var(--ink-soft);position:relative;padding:4px 0;transition:color .3s}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--gold);transition:width .35s ease}
+.nav-links a:hover{color:var(--gold-deep)}
+.nav-links a:hover::after{width:100%}
+@media(max-width:880px){.nav-links{display:none}}
+
+/* language pill */
+.lang-pill{display:flex;background:rgba(251,246,236,.6);border:1px solid var(--line);
+  border-radius:30px;overflow:hidden;backdrop-filter:blur(6px)}
+.lang-pill button{font-family:var(--util);background:none;border:0;cursor:pointer;
+  padding:7px 15px;font-size:12px;letter-spacing:.12em;color:var(--gold-deep);transition:.25s}
+.lang-pill button:last-child{font-family:var(--ethio);letter-spacing:0}
+.lang-pill button.on{background:var(--gold-grad);color:#fff8e9}
+
+/* scroll progress */
+.scrollbar{position:fixed;top:0;left:0;height:2px;width:0;z-index:130;
+  background:var(--gold-grad);box-shadow:0 0 12px rgba(201,162,75,.55)}
+
+/* ============================================================
+   ENVELOPE STAGE
+   ============================================================ */
+#stage{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:34px;padding:24px;
+  background:radial-gradient(ellipse at 50% 38%,#2c2013 0%,var(--espresso) 68%);
+  transition:opacity 1s ease,visibility 1s ease}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 240px 60px rgba(0,0,0,.55)}
+#stage.gone{opacity:0;visibility:hidden}
+.stage-eyebrow{font-family:var(--util);letter-spacing:.42em;text-transform:uppercase;
+  font-size:11px;color:rgba(230,211,168,.62);text-align:center;padding-left:.42em}
+
+.envelope{position:relative;width:min(440px,82vw);aspect-ratio:1.5/1;cursor:pointer;
+  perspective:1600px;border:0;background:none;display:block}
+.env-shadow{position:absolute;left:50%;bottom:-7%;width:78%;height:9%;transform:translateX(-50%);
+  background:radial-gradient(ellipse,rgba(0,0,0,.45),transparent 72%);filter:blur(7px)}
+.env-back{position:absolute;inset:0;border-radius:9px;
+  background:linear-gradient(150deg,#f4ead4,#e9d8b6);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.7),inset 0 0 0 1px rgba(155,117,34,.25)}
+.env-letter{position:absolute;left:5%;top:7%;width:90%;height:80%;z-index:3;
+  background:linear-gradient(170deg,#fffdf8,#f7efdf);border-radius:6px;
+  box-shadow:0 10px 26px -10px rgba(60,44,16,.35),inset 0 0 0 1px rgba(155,117,34,.18);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  transform:translateY(0);transition:none;padding:18px}
+.env-letter .lt-mono svg{width:64px;height:64px}
+.env-letter .lt-names{font-family:var(--display);font-size:clamp(22px,4.2vw,30px);
+  background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-align:center}
+.env-letter .lt-sub{font-family:var(--util);letter-spacing:.32em;text-transform:uppercase;
+  font-size:10px;color:var(--muted);padding-left:.32em}
+/* pocket triangles overlay (in front of letter) */
+.env-pocket{position:absolute;inset:0;z-index:4;border-radius:9px;overflow:hidden;pointer-events:none}
+.env-pocket .side{position:absolute;bottom:0;top:0;width:56%;background:linear-gradient(150deg,#efe1c2,#e4d0a8)}
+.env-pocket .side.l{left:0;clip-path:polygon(0 0,0 100%,100% 100%)}
+.env-pocket .side.r{right:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.env-pocket .bottom{position:absolute;left:0;right:0;bottom:0;height:100%;
+  background:linear-gradient(150deg,#ecdcb9,#dcc596);clip-path:polygon(0 100%,50% 30%,100% 100%)}
+.env-flap{position:absolute;top:0;left:0;width:100%;height:62%;z-index:6;transform-origin:top center;
+  background:linear-gradient(160deg,#ecdcb9,#ddc794);
+  clip-path:polygon(0 0,100% 0,50% 96%);border-radius:9px 9px 0 0;
+  box-shadow:0 6px 16px -8px rgba(60,44,16,.4);
+  transition:transform 1s cubic-bezier(.7,0,.2,1),z-index 0s .5s}
+.env-flap::after{content:'';position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 96%);
+  background:linear-gradient(160deg,transparent,rgba(155,117,34,.14))}
+.wax{position:absolute;top:46%;left:50%;width:84px;height:84px;transform:translate(-50%,-50%);z-index:8;
+  filter:drop-shadow(0 8px 14px rgba(60,30,5,.5))}
+.wax .half{position:absolute;inset:0;transition:transform 1s cubic-bezier(.6,0,.2,1),opacity .8s ease}
+.wax svg{width:100%;height:100%}
+.env-hint{font-family:var(--serif);font-style:italic;font-size:18px;color:rgba(230,211,168,.8);
+  letter-spacing:.02em;text-align:center}
+.env-hint .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold-lt);
+  margin:0 4px 2px;vertical-align:middle;animation:pulseDot 2.4s ease-in-out infinite}
+@keyframes pulseDot{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.5)}}
+
+/* opening states (driven by .open class + GSAP fallback) */
+.envelope.open .env-flap{transform:rotateX(178deg);z-index:1}
+.envelope.open .wax .half.l{transform:translate(-46px,18px) rotate(-32deg);opacity:0}
+.envelope.open .wax .half.r{transform:translate(46px,18px) rotate(32deg);opacity:0}
+.envelope.open .wax{opacity:0;transition:opacity .6s .25s}
+
+/* ============================================================
+   LAYOUT PRIMITIVES
+   ============================================================ */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(20px,5vw,40px)}
+.wrap-narrow{max-width:760px;margin:0 auto;padding:0 clamp(20px,5vw,40px)}
+section{position:relative}
+.chapter{padding:clamp(80px,12vh,150px) 0}
+
+.eyebrow{font-family:var(--util);letter-spacing:.4em;text-transform:uppercase;
+  font-size:11px;color:var(--gold-deep);padding-left:.4em;display:inline-block}
+.kicker{font-family:var(--util);letter-spacing:.3em;text-transform:uppercase;
+  font-size:11px;color:var(--muted);padding-left:.3em}
+
+.h-title{font-family:var(--display);font-weight:400;line-height:1.04;
+  font-size:clamp(34px,6vw,62px);letter-spacing:-.01em;color:var(--cocoa)}
+.h-title .gold{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.lede{font-size:clamp(18px,2.4vw,22px);color:var(--ink-soft);line-height:1.75;font-weight:300}
+
+/* ornamental rule with seal */
+.rule{display:flex;align-items:center;justify-content:center;gap:16px;margin:26px 0}
+.rule .ln{height:1px;width:clamp(40px,12vw,120px);
+  background:linear-gradient(90deg,transparent,var(--gold))}
+.rule .ln.r{background:linear-gradient(90deg,var(--gold),transparent)}
+.rule .seal-min{width:26px;height:26px;flex:none}
+.rule .seal-min svg{width:100%;height:100%;animation:spinSlow 36s linear infinite}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+
+/* glass panel */
+.panel{background:linear-gradient(158deg,rgba(255,253,247,.86),rgba(241,231,211,.7));
+  border:1px solid var(--line-soft);border-radius:20px;
+  box-shadow:var(--shadow-card);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);position:relative;overflow:hidden}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold-lt),var(--gold),var(--gold-lt),transparent);opacity:.8}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  font-family:var(--util);font-size:13px;letter-spacing:.12em;text-transform:uppercase;
+  text-decoration:none;cursor:pointer;padding:14px 28px;border-radius:40px;border:0;
+  color:#fff8ea;background:var(--gold-grad);overflow:hidden;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease;
+  box-shadow:0 14px 30px -14px rgba(155,117,34,.7);will-change:transform}
+.btn span,.btn svg{position:relative;z-index:2}
+.btn svg{width:17px;height:17px;fill:currentColor}
+.btn::before{content:'';position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .4s;
+  background:linear-gradient(105deg,var(--gold-lt),#fff0cf,var(--gold-lt))}
+.btn:hover::before{opacity:.5}
+.btn:hover{transform:translateY(-3px);box-shadow:0 22px 40px -16px rgba(155,117,34,.75)}
+.btn:active{transform:translateY(-1px)}
+.btn:focus-visible{outline:2px solid var(--gold-deep);outline-offset:3px}
+
+.btn.ghost{background:transparent;color:var(--gold-deep);border:1px solid var(--line);box-shadow:none}
+.btn.ghost::before{background:rgba(201,162,75,.12)}
+.btn.ghost:hover{box-shadow:0 14px 30px -18px rgba(155,117,34,.5)}
+.btn.wa{background:linear-gradient(105deg,#1f7a44,#27955a);box-shadow:0 14px 30px -14px rgba(31,122,68,.6)}
+.btn.wa::before{background:linear-gradient(105deg,#27955a,#3cb371)}
+.btn.sm{padding:9px 16px;font-size:11px;gap:7px}
+.btn.sm svg{width:13px;height:13px}
+
+.btn-row{display:flex;flex-wrap:wrap;gap:13px;justify-content:center;margin-top:22px}
+.btn-row.left{justify-content:flex-start}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+#hero{min-height:100svh;display:flex;align-items:center;justify-content:center;
+  text-align:center;position:relative;overflow:hidden;padding:120px 20px 80px}
+.hero-glow{position:absolute;top:38%;left:50%;width:min(900px,120vw);height:min(900px,120vw);
+  transform:translate(-50%,-50%);pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(227,199,135,.5),rgba(201,162,75,.12) 38%,transparent 66%);
+  filter:blur(8px)}
+.hero-ghost{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:0;
+  font-family:var(--ethio);font-size:clamp(120px,30vw,360px);line-height:1;color:rgba(155,117,34,.05);
+  white-space:nowrap;pointer-events:none;user-select:none;font-weight:600}
+.hero-inner{position:relative;z-index:2;max-width:880px}
+.hero-mono{width:clamp(86px,12vw,118px);height:clamp(86px,12vw,118px);margin:0 auto 26px}
+.hero-mono svg{width:100%;height:100%}
+.hero-eyebrow{margin-bottom:20px}
+.hero-names{font-family:var(--display);font-weight:400;line-height:1.02;
+  font-size:clamp(46px,11vw,108px);letter-spacing:-.015em;color:var(--cocoa)}
+.hero-names .ln1,.hero-names .ln2{display:block}
+.hero-names .nick{font-family:var(--serif);font-style:italic;font-size:.32em;color:var(--muted);
+  display:block;letter-spacing:.04em;margin-top:2px}
+.hero-amp{display:block;font-family:var(--serif);font-style:italic;font-size:clamp(26px,5vw,46px);
+  background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;margin:6px 0}
+.hero-verse{max-width:600px;margin:30px auto 0;font-style:italic;font-size:clamp(17px,2.2vw,21px);
+  color:var(--ink-soft);line-height:1.7}
+.hero-verse .ref{display:block;font-family:var(--util);font-style:normal;letter-spacing:.28em;
+  text-transform:uppercase;font-size:11px;color:var(--gold-deep);margin-top:12px;padding-left:.28em}
+.hero-date{margin-top:26px;font-family:var(--util);letter-spacing:.34em;text-transform:uppercase;
+  font-size:12px;color:var(--muted);padding-left:.34em}
+.scroll-cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:3;
+  display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--gold-deep)}
+.scroll-cue .lbl{font-family:var(--util);letter-spacing:.3em;text-transform:uppercase;font-size:10px}
+.scroll-cue .line{width:1px;height:42px;background:linear-gradient(var(--gold),transparent);position:relative;overflow:hidden}
+.scroll-cue .line::after{content:'';position:absolute;top:-50%;left:0;width:100%;height:50%;
+  background:var(--gold);animation:cueRun 1.8s ease-in-out infinite}
+@keyframes cueRun{0%{top:-55%}100%{top:105%}}
+
+/* ============================================================
+   WELCOME
+   ============================================================ */
+.welcome-grid{display:grid;grid-template-columns:1fr;gap:30px;align-items:center}
+.welcome-card{padding:clamp(30px,5vw,52px)}
+.welcome-card .h-title{margin-bottom:12px}
+.welcome-card p{font-size:clamp(18px,2.2vw,21px);color:var(--ink-soft);font-weight:300}
+
+/* ============================================================
+   COUNTDOWN
+   ============================================================ */
+#countdown-sec{text-align:center}
+.cd-wrap{display:flex;justify-content:center;gap:clamp(10px,2.4vw,22px);flex-wrap:wrap;margin-top:38px}
+.cd-box{position:relative;min-width:clamp(78px,18vw,120px);padding:clamp(16px,2.4vw,26px) 10px;
+  border-radius:18px;background:linear-gradient(165deg,rgba(255,253,247,.9),rgba(238,228,205,.78));
+  border:1px solid var(--line-soft);box-shadow:var(--shadow-card);overflow:hidden}
+.cd-box::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(155,117,34,.14)}
+.cd-box .num{font-family:var(--display);font-weight:400;font-size:clamp(38px,7vw,62px);line-height:1;
+  background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  display:block;will-change:transform}
+.cd-box .num.flip{animation:flipNum .6s cubic-bezier(.6,0,.2,1)}
+@keyframes flipNum{0%{transform:rotateX(0)}45%{transform:rotateX(-90deg);opacity:.2}55%{transform:rotateX(90deg);opacity:.2}100%{transform:rotateX(0);opacity:1}}
+.cd-box .lbl{font-family:var(--util);letter-spacing:.2em;text-transform:uppercase;
+  font-size:10px;color:var(--muted);margin-top:12px;display:block}
+.cd-note{margin-top:24px;font-style:italic;color:var(--muted);font-size:16px}
+
+/* ============================================================
+   TIMELINE (three days)
+   ============================================================ */
+#timeline{position:relative}
+.tl-progress{position:absolute;left:clamp(24px,5vw,48px);top:0;bottom:0;width:1px;
+  background:var(--line-soft);z-index:0}
+.tl-progress i{position:absolute;top:0;left:0;width:100%;height:0;background:var(--gold-grad);
+  box-shadow:0 0 10px rgba(201,162,75,.5)}
+@media(max-width:760px){.tl-progress{display:none}}
+.tl-cards{display:grid;gap:clamp(20px,3vw,30px);position:relative;z-index:1}
+.day-card{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;
+  gap:clamp(16px,3vw,30px);padding:clamp(24px,3.4vw,40px);border-radius:22px;cursor:pointer;
+  background:linear-gradient(158deg,rgba(255,253,247,.9),rgba(241,231,211,.74));
+  border:1px solid var(--line-soft);box-shadow:var(--shadow-card);
+  text-align:left;transform-style:preserve-3d;transition:box-shadow .5s ease,border-color .5s ease;
+  width:100%;font:inherit;color:inherit}
+.day-card::before{content:'';position:absolute;inset:0;border-radius:22px;pointer-events:none;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(201,162,75,.14),transparent 60%);
+  opacity:0;transition:opacity .4s}
+.day-card:hover{border-color:var(--gold);box-shadow:0 36px 70px -34px rgba(60,44,16,.6)}
+.day-card:hover::before{opacity:1}
+.day-card:focus-visible{outline:2px solid var(--gold-deep);outline-offset:3px}
+.day-numeral{flex:none;width:clamp(58px,8vw,80px);height:clamp(58px,8vw,80px);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-family:var(--display);
+  font-size:clamp(24px,4vw,34px);color:var(--gold-deep);
+  border:1px solid var(--gold);background:radial-gradient(circle at 35% 30%,rgba(227,199,135,.35),rgba(201,162,75,.08));
+  box-shadow:inset 0 0 18px rgba(201,162,75,.18);transform:translateZ(40px)}
+.day-body{transform:translateZ(26px)}
+.day-body .d-tag{font-family:var(--util);letter-spacing:.22em;text-transform:uppercase;
+  font-size:10px;color:var(--muted)}
+.day-body .d-name{font-family:var(--display);font-size:clamp(22px,3.4vw,30px);margin:6px 0 4px;
+  color:var(--cocoa);line-height:1.1}
+.day-body .d-date{font-style:italic;color:var(--gold-deep);font-size:clamp(15px,2vw,17px)}
+.day-arrow{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:var(--gold-deep);
+  transition:transform .4s ease,background .4s ease,color .4s;transform:translateZ(30px)}
+.day-card:hover .day-arrow{background:var(--gold-grad);color:#fff8ea;transform:translateZ(30px) translateX(4px)}
+@media(max-width:560px){
+  .day-card{grid-template-columns:auto 1fr;gap:16px}
+  .day-arrow{grid-column:1/-1;justify-self:start;margin-left:0}
+}
+
+/* ============================================================
+   GENERIC INFO CARDS / GRIDS
+   ============================================================ */
+.info-card{padding:clamp(26px,3.4vw,40px);border-radius:22px;margin-bottom:22px}
+.info-card h3{font-family:var(--display);font-weight:500;font-size:clamp(21px,2.8vw,27px);
+  margin-bottom:10px;color:var(--cocoa)}
+.info-card p{color:var(--ink-soft);font-weight:300;font-size:18px}
+.info-card em{color:var(--gold-deep);font-style:italic}
+.info-card strong{color:var(--cocoa)}
+
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.link-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+  padding:24px 22px;border-radius:18px;text-decoration:none;color:var(--ink);
+  background:linear-gradient(158deg,rgba(255,253,247,.85),rgba(241,231,211,.66));
+  border:1px solid var(--line-soft);box-shadow:var(--shadow-soft);
+  transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s,border-color .4s;position:relative;overflow:hidden}
+.link-card::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--gold-grad);transition:width .4s}
+.link-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-card);border-color:var(--gold-lt)}
+.link-card:hover::after{width:100%}
+.link-card .ico{font-size:26px;line-height:1}
+.link-card .lct{font-family:var(--display);font-size:19px;color:var(--cocoa);font-weight:500}
+.link-card .lcd{font-size:14px;color:var(--muted);font-style:italic;line-height:1.45}
+.link-card.static{cursor:default}
+.link-card.static:hover{transform:none}
+.mini-stores{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+
+/* dress */
+.dress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.dress-card{padding:30px 24px;border-radius:20px;text-align:center;
+  background:linear-gradient(158deg,rgba(255,253,247,.86),rgba(241,231,211,.7));
+  border:1px solid var(--line-soft);box-shadow:var(--shadow-soft);transition:transform .4s}
+.dress-card:hover{transform:translateY(-5px)}
+.dress-swatch{width:46px;height:46px;border-radius:50%;margin:0 auto 16px;
+  border:2px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(60,44,16,.18)}
+.dress-card .d-lbl{font-family:var(--util);letter-spacing:.16em;text-transform:uppercase;
+  font-size:10px;color:var(--muted);margin-bottom:8px}
+.dress-card .d-name{font-family:var(--display);font-size:22px;color:var(--cocoa);margin-bottom:6px}
+.dress-card .d-note{font-size:15px;color:var(--ink-soft);font-style:italic;font-weight:300}
+
+/* connect callout */
+.callout{padding:clamp(26px,3.4vw,42px);border-radius:22px}
+.callout .tip{font-style:italic;color:var(--muted);font-size:16px;display:block;margin-top:14px}
+.bune-tag{font-family:var(--display);font-size:20px;color:var(--gold-deep)}
+
+/* families */
+.families{display:flex;justify-content:center;gap:clamp(30px,8vw,90px);flex-wrap:wrap;margin-top:30px}
+.fam-col{text-align:center}
+.fam-col .h{font-family:var(--util);letter-spacing:.2em;text-transform:uppercase;
+  font-size:11px;color:var(--gold-deep);margin-bottom:12px}
+.fam-col .names{font-size:19px;color:var(--ink);line-height:1.9;font-weight:300}
+
+footer.foot{text-align:center;padding:60px 20px 70px}
+.foot .seal-min{width:34px;height:34px;margin:0 auto 18px}
+.foot .seal-min svg{width:100%;height:100%}
+.foot .f-line{font-family:var(--display);font-size:clamp(20px,3vw,26px);color:var(--cocoa)}
+.foot .f-sub{font-family:var(--util);letter-spacing:.28em;text-transform:uppercase;
+  font-size:11px;color:var(--muted);margin-top:12px;padding-left:.28em}
+
+/* ============================================================
+   DAY DETAIL OVERLAY
+   ============================================================ */
+#dayView{position:fixed;inset:0;z-index:160;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(170deg,var(--ivory),var(--cream));
+  opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s ease}
+#dayView.open{opacity:1;visibility:visible}
+.day-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+  padding:16px clamp(18px,5vw,40px);background:rgba(251,246,236,.82);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line-soft)}
+.day-back{display:inline-flex;align-items:center;gap:8px;background:none;border:0;cursor:pointer;
+  font-family:var(--util);letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--gold-deep);transition:.25s}
+.day-back:hover{color:var(--cocoa)}
+.day-back svg{width:16px;height:16px;fill:currentColor}
+.day-top .mono svg{width:36px;height:36px}
+.day-detail-hero{text-align:center;padding:clamp(50px,9vh,90px) 20px clamp(20px,4vh,40px)}
+.day-detail-hero .tag{font-family:var(--util);letter-spacing:.3em;text-transform:uppercase;font-size:11px;color:var(--gold-deep)}
+.day-detail-hero .name{font-family:var(--display);font-size:clamp(34px,7vw,58px);color:var(--cocoa);
+  line-height:1.05;margin-top:14px}
+.detail-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+@media(max-width:520px){.detail-row{grid-template-columns:1fr}}
+.detail-box{padding:24px;border-radius:18px;text-align:center;
+  background:linear-gradient(158deg,rgba(255,253,247,.86),rgba(241,231,211,.7));
+  border:1px solid var(--line-soft);box-shadow:var(--shadow-soft)}
+.detail-box .k{font-family:var(--util);letter-spacing:.2em;text-transform:uppercase;font-size:10px;color:var(--muted)}
+.detail-box .v{font-family:var(--display);font-size:clamp(19px,2.6vw,23px);margin-top:8px;color:var(--cocoa);line-height:1.25}
+.mapcard{margin:22px 0;border-radius:20px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:var(--shadow-card);position:relative}
+.mapframe{width:100%;height:340px}
+.map-tag{position:absolute;top:14px;left:14px;z-index:500;font-family:var(--util);
+  letter-spacing:.18em;text-transform:uppercase;font-size:10px;color:var(--gold-deep);
+  background:rgba(251,246,236,.88);padding:7px 14px;border-radius:30px;border:1px solid var(--line);
+  backdrop-filter:blur(4px);pointer-events:none}
+.addr{text-align:center;color:var(--muted);font-style:italic;font-size:16px;margin:4px 0 18px}
+
+.leaflet-container{font-family:var(--serif)!important;background:#eee6d6!important}
+.leaflet-tile{filter:saturate(.85) sepia(.06) brightness(1.02)}
+.leaflet-popup-content-wrapper{border-radius:12px!important;border:1px solid var(--line);
+  box-shadow:var(--shadow-card)!important;background:#fffdf7}
+.leaflet-popup-tip{background:#fffdf7}
+.leaflet-popup-content{font-family:var(--display);font-size:16px;color:var(--cocoa)}
+.leaflet-control-attribution{font-size:9px!important;background:rgba(255,253,247,.7)!important}
+.leaflet-bar a{color:var(--gold-deep)!important}
+
+/* ============================================================
+   REVEAL HELPERS (only used when JS sets them; safe default visible)
+   ============================================================ */
+.split-line{display:block;overflow:hidden}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:600px){
+  body{font-size:18px}
+  .grid-cards{grid-template-columns:1fr 1fr}
+  .mini-stores .btn.sm{padding:8px 12px}
+}
+@media(max-width:420px){
+  .grid-cards{grid-template-columns:1fr}
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .hero-glow,.scroll-cue .line::after{animation:none}
+}
+</style>
+</head>
+<body class="lang-en lock">
+
+<!-- ambient layers -->
+<div class="bg-field"></div>
+<div class="bg-grain"></div>
+<canvas id="dust"></canvas>
+<div class="cursor-glow" id="cursorGlow"></div>
+<div class="scrollbar" id="scrollbar"></div>
+
+<!-- ============ LOADER ============ -->
+<div id="loader">
+  <svg class="loader-mono" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="54" style="--len:340"/>
+    <circle cx="60" cy="60" r="45" style="--len:284"/>
+    <line x1="60" y1="6" x2="60" y2="20" style="--len:14"/>
+    <line x1="60" y1="100" x2="60" y2="114" style="--len:14"/>
+    <line x1="6" y1="60" x2="20" y2="60" style="--len:14"/>
+    <line x1="100" y1="60" x2="114" y2="60" style="--len:14"/>
+    <text x="60" y="72" text-anchor="middle" font-family="Fraunces,serif" font-size="30">N&amp;M</text>
+  </svg>
+  <div class="loader-bar"><i></i></div>
+  <div class="loader-word">
+    <span class="en">Preparing your invitation</span>
+    <span class="ti">ዕድመኹም ይዳሎ</span>
+  </div>
+</div>
+
+<!-- ============ ENVELOPE STAGE ============ -->
+<div id="stage">
+  <div class="stage-eyebrow">
+    <span class="en">Together with their families · Addis Ababa 2026</span>
+    <span class="ti">ምስ ስድራቤቶም · ኣዲስ ኣበባ 2026</span>
+  </div>
+
+  <button class="envelope" id="envelope" aria-label="Open the wedding invitation">
+    <span class="env-shadow"></span>
+    <span class="env-back"></span>
+    <span class="env-letter">
+      <span class="lt-mono">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#c9a24b" stroke-width="1.4"/>
+          <circle cx="50" cy="50" r="36" fill="none" stroke="rgba(201,162,75,.5)" stroke-width="1"/>
+          <text x="50" y="62" text-anchor="middle" font-family="Fraunces,serif" font-size="26" fill="#9b7522">N&amp;M</text>
+        </svg>
+      </span>
+      <span class="lt-names">Nrayo &amp; Melat</span>
+      <span class="lt-sub en">You are invited</span>
+      <span class="lt-sub ti">ተዓዲምኩም ኣለኹም</span>
+    </span>
+    <span class="env-pocket">
+      <span class="side l"></span><span class="side r"></span><span class="bottom"></span>
+    </span>
+    <span class="env-flap"></span>
+    <span class="wax" id="wax">
+      <span class="half l">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs><radialGradient id="wax1" cx="40%" cy="35%">
+            <stop offset="0%" stop-color="#e6b964"/><stop offset="55%" stop-color="#c9a24b"/><stop offset="100%" stop-color="#9b7522"/>
+          </radialGradient><clipPath id="cl"><rect x="0" y="0" width="50" height="100"/></clipPath></defs>
+          <g clip-path="url(#cl)">
+            <circle cx="50" cy="50" r="46" fill="url(#wax1)"/>
+            <circle cx="50" cy="50" r="46" fill="none" stroke="#7e5d18" stroke-width="2"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,245,210,.5)" stroke-width="1"/>
+            <text x="50" y="60" text-anchor="middle" font-family="Fraunces,serif" font-size="26" fill="#fff6dd">N&amp;M</text>
+          </g>
+        </svg>
+      </span>
+      <span class="half r">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs><clipPath id="cr"><rect x="50" y="0" width="50" height="100"/></clipPath></defs>
+          <g clip-path="url(#cr)">
+            <circle cx="50" cy="50" r="46" fill="url(#wax1)"/>
+            <circle cx="50" cy="50" r="46" fill="none" stroke="#7e5d18" stroke-width="2"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,245,210,.5)" stroke-width="1"/>
+            <text x="50" y="60" text-anchor="middle" font-family="Fraunces,serif" font-size="26" fill="#fff6dd">N&amp;M</text>
+          </g>
+        </svg>
+      </span>
+    </span>
+  </button>
+
+  <div class="env-hint">
+    <span class="en">Press the seal to open <span class="dot"></span></span>
+    <span class="ti">ማሕተም ጠውቑ ንምኽፋት <span class="dot"></span></span>
+  </div>
+</div>
+
+<!-- ============ TOP NAV ============ -->
+<header class="topnav" id="topnav">
+  <button class="nav-mono" id="navMono" aria-label="Back to top">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="44" fill="none" stroke="#c9a24b" stroke-width="2"/>
+      <text x="50" y="62" text-anchor="middle" font-family="Fraunces,serif" font-size="28" fill="#9b7522">N&amp;M</text>
+    </svg>
+    <span class="nm-name">Nrayo &amp; Melat</span>
+  </button>
+  <div class="nav-right">
+    <nav class="nav-links">
+      <a href="#timeline"><span class="en">Schedule</span><span class="ti">መደብ</span></a>
+      <a href="#travel"><span class="en">Travel</span><span class="ti">ጉዕዞ</span></a>
+      <a href="#dress"><span class="en">Attire</span><span class="ti">ኣከዳድና</span></a>
+      <a href="#connect"><span class="en">Connect</span><span class="ti">ርክብ</span></a>
+    </nav>
+    <div class="lang-pill">
+      <button id="btnEn" class="on" onclick="setLang('en')">EN</button>
+      <button id="btnTi" onclick="setLang('ti')">ትግርኛ</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MAIN ============ -->
+<main id="main">
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-glow" id="heroGlow"></div>
+    <div class="hero-ghost" data-parallax="0.18">ንርኣዮ ሜላት</div>
+    <div class="hero-inner">
+      <div class="hero-mono" id="heroMono">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(201,162,75,.55)" stroke-width="1.4"/>
+          <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(227,199,135,.6)" stroke-width="1"/>
+          <text x="50" y="61" text-anchor="middle" font-family="Fraunces,serif" font-size="28" fill="#9b7522">N&amp;M</text>
+          <path d="M50 4 q3 6 0 11 q-3-5 0-11 M50 85 q3 6 0 11 q-3-5 0-11" fill="#c9a24b"/>
+          <path d="M4 50 q6 3 11 0 q-5-3-11 0 M85 50 q6 3 11 0 q-5-3-11 0" fill="#c9a24b"/>
+        </svg>
+      </div>
+      <div class="hero-eyebrow eyebrow" data-reveal>
+        <span class="en">Together with their families</span>
+        <span class="ti">ምስ ስድራቤቶም</span>
+      </div>
+      <h1 class="hero-names">
+        <span class="ln1" data-split>
+          <span class="en">Nrayo</span><span class="ti">ንርኣዮ</span>
+          <span class="nick">( Goker )</span>
+        </span>
+        <span class="hero-amp" data-reveal>&amp;</span>
+        <span class="ln2" data-split><span class="en">Melat</span><span class="ti">ሜላት</span></span>
+      </h1>
+      <p class="hero-verse" data-reveal>
+        <span class="en">Therefore they are no longer two, but one flesh. What God has joined together, let no one separate.
+          <span class="ref">Matthew 19:6</span></span>
+        <span class="ti">ደጊም ሓደ ስጋ እዮም እምበር፡ ክልተ ኣይኰኑን። ነቲ ኣምላኽ ዘጋጠሞስ፡ ሰብ ኣይፍለዮ።
+          <span class="ref">ማቴዎስ 19:6</span></span>
+      </p>
+      <div class="hero-date" data-reveal>
+        <span class="en">Addis Ababa · 1 – 4 August 2026</span>
+        <span class="ti">ኣዲስ ኣበባ · 1 – 4 ነሓሰ 2026</span>
+      </div>
+    </div>
+    <div class="scroll-cue" data-reveal>
+      <span class="lbl"><span class="en">Scroll</span><span class="ti">ኣንቀሳቕሱ</span></span>
+      <span class="line"></span>
+    </div>
+  </section>
+
+  <!-- WELCOME -->
+  <section class="chapter" id="welcome">
+    <div class="wrap-narrow">
+      <div class="panel welcome-card" data-reveal>
+        <div class="eyebrow"><span class="en">A note for you</span><span class="ti">ንዓኹም</span></div>
+        <h2 class="h-title" style="margin-top:10px">
+          <span class="en">Welcome, dear <span class="gold">guest</span></span>
+          <span class="ti">እንቋዕ ብደሓን <span class="gold">መጻእኩም</span></span>
+        </h2>
+        <div class="rule"><span class="ln"></span><span class="seal-min" data-seal></span><span class="ln r"></span></div>
+        <p>
+          <span class="en">We are so happy you are here. Thank you for journeying to share our special days with us. This guide holds everything you need — venues, schedules, dress codes, travel tips and more. 💐</span>
+          <span class="ti">ኣብዚ ብምምጻእኩም ኣዚና ሕጉሳት ኢና። ናብ ጽምብል ሜላትን ንርኣዮን ብደሓን መጻእኩም። ኣብዚ ቦታ፡ ሰዓት፡ ኣከዳድና፡ መጓዓዝያን ካልእን ትረኽቡ። 💍</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <section class="chapter" id="countdown-sec">
+    <div class="wrap">
+      <div class="eyebrow" data-reveal><span class="en">The moment approaches</span><span class="ti">እታ ግዜ ቀሪባ</span></div>
+      <h2 class="h-title" data-reveal style="margin-top:10px">
+        <span class="en">Eagerly awaiting our <span class="gold">special day</span></span>
+        <span class="ti">ነታ <span class="gold">ፍልይቲ መዓልትና</span> ብሃንቀውታ ንጽበ</span>
+      </h2>
+      <div class="cd-wrap" id="countdown" data-reveal></div>
+      <p class="cd-note">
+        <span class="en">until the celebration begins</span>
+        <span class="ti">ጽምብል ክሳብ ዝጅምር</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="chapter" id="timeline">
+    <div class="tl-progress"><i id="tlFill"></i></div>
+    <div class="wrap">
+      <div class="eyebrow" data-reveal><span class="en">Three days of joy</span><span class="ti">ሰለስተ መዓልታት ሓጐስ</span></div>
+      <h2 class="h-title" data-reveal style="margin-top:10px">
+        <span class="en">The <span class="gold">celebration</span></span>
+        <span class="ti">እቲ <span class="gold">ጽምብል</span></span>
+      </h2>
+      <p class="lede" data-reveal style="margin-top:12px;max-width:560px">
+        <span class="en">Each day is its own chapter. Tap any card to open the full story — venue, attire, map and directions.</span>
+        <span class="ti">ነፍሲ ወከፍ መዓልቲ ናይ ገዛእ ርእሳ ምዕራፍ እያ። ንምሉእ ሓበሬታ ጠውቑ።</span>
+      </p>
+
+      <div class="tl-cards" style="margin-top:40px">
+        <button class="day-card" data-reveal data-tilt onclick="showDay(1)">
+          <span class="day-numeral">I</span>
+          <span class="day-body">
+            <span class="d-tag"><span class="en">Saturday · 1 August</span><span class="ti">ቀዳም · 1 ነሓሰ</span></span>
+            <span class="d-name"><span class="en">The Covenant Day</span><span class="ti">ዕለት ቃል-ኪዳን</span></span>
+            <span class="d-date"><span class="en">11:00 AM · Union Restaurant</span><span class="ti">11:00 ቅ.ቀ · Union Restaurant</span></span>
+          </span>
+          <span class="day-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button class="day-card" data-reveal data-tilt onclick="showDay(2)">
+          <span class="day-numeral">II</span>
+          <span class="day-body">
+            <span class="d-tag"><span class="en">Sunday · 2 August</span><span class="ti">ሰንበት · 2 ነሓሰ</span></span>
+            <span class="d-name"><span class="en">Main Wedding Celebration</span><span class="ti">ቀንዲ መዓልቲ መርዓ</span></span>
+            <span class="d-date"><span class="en">5:00 PM · De Leopol Hotel</span><span class="ti">5:00 ድ.ቀ · ዲ ሊዮፖል ሆቴል</span></span>
+          </span>
+          <span class="day-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button class="day-card" data-reveal data-tilt onclick="showDay(3)">
+          <span class="day-numeral">III</span>
+          <span class="day-body">
+            <span class="d-tag"><span class="en">Tuesday · 4 August</span><span class="ti">ሰሉስ · 4 ነሓሰ</span></span>
+            <span class="d-name"><span class="en">Hamawti — In-Laws' Day</span><span class="ti">ሓማውቲ</span></span>
+            <span class="d-date"><span class="en">4:00 PM · Hebir Ethiopia, Bole</span><span class="ti">4:00 ድ.ቀ · ህብር ኢትዮጲያ፡ ቦሌ</span></span>
+          </span>
+          <span class="day-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAVEL -->
+  <section class="chapter" id="travel">
+    <div class="wrap-narrow">
+      <div class="eyebrow" data-reveal><span class="en">Getting to Addis</span><span class="ti">ናብ ኣዲስ</span></div>
+      <h2 class="h-title" data-reveal style="margin-top:10px">
+        <span class="en">Travel &amp; <span class="gold">getting around</span></span>
+        <span class="ti">መጓዓዝያን <span class="gold">ጉዕዞን</span></span>
+      </h2>
+      <p class="lede" data-reveal style="margin-top:12px">
+        <span class="en">Everything for a smooth journey to Addis Ababa.</span>
+        <span class="ti">ናብ ኣዲስ ኣበባ ጉዕዞ ዝቐለለ ዝገብሮ ሓበሬታ።</span>
+      </p>
+
+      <div class="panel info-card" data-reveal style="margin-top:34px">
+        <h3 class="en">🛂 Visa Information</h3><h3 class="ti">🛂 ቪዛ ሓበሬታ</h3>
+        <p class="en">Most international guests will need an Ethiopian visa. Apply online via the official e-Visa portal — it's quick and easy before you travel.</p>
+        <p class="ti">ኣብዛ ናይ ኦፊሻል ኢ-ቪዛ ፖርታል ኦንላይን ተመልከቱ — ቅልጡፍን ቀሊልን እዩ።</p>
+        <div class="btn-row left">
+          <a class="btn magnetic" href="https://www.evisa.gov.et/" target="_blank" rel="noopener"><span class="en">Apply for e-Visa</span><span class="ti">ኢ-ቪዛ ምልከቱ</span></a>
+          <a class="btn ghost magnetic" href="https://www.ethiopianembassy.org.uk/" target="_blank" rel="noopener"><span class="en">Embassy Info (UK)</span><span class="ti">ኤምባሲ (UK)</span></a>
+        </div>
+      </div>
+
+      <div class="panel info-card" data-reveal>
+        <h3 class="en">✈️ Flights to Addis Ababa</h3><h3 class="ti">✈️ ናብ ኣዲስ ኣበባ ዝበርሩ</h3>
+        <p class="en">Ethiopian Airlines flies direct from major hubs. Compare and book flights below.</p>
+        <p class="ti">ኢትዮጵያ ኤርላይንስ ካብ ቀንዲ ዓለም ዓቀብ ቀጥታ ትበርር።</p>
+        <div class="btn-row left">
+          <a class="btn magnetic" href="https://www.ethiopianairlines.com" target="_blank" rel="noopener"><span class="en">Ethiopian Airlines</span><span class="ti">ኢትዮጵያ ኤርላይንስ</span></a>
+          <a class="btn ghost magnetic" href="https://www.skyscanner.net/flights-to/add/cheap-flights-to-addis-ababa-bole-airport.html" target="_blank" rel="noopener"><span class="en">Compare on Skyscanner</span><span class="ti">Skyscanner</span></a>
+        </div>
+      </div>
+
+      <div class="panel info-card" data-reveal>
+        <h3 class="en">🚗 Getting Around Addis</h3><h3 class="ti">🚗 ኣብ ኣዲስ ኣበባ ምንቅስቓስ</h3>
+        <p class="en">Three trusted ride-hailing apps work great across Addis Ababa. Download before you land!</p>
+        <p class="ti">ሰለስተ ኣፕስ ኣብ ኣዲስ ኣበባ ዝሰርሑ ኣለዉ — ቅድሚ ምብጻሕ ዝርዝሩ።</p>
+        <div class="grid-cards" style="margin-top:18px">
+          <div class="link-card static">
+            <span class="ico">🚖</span>
+            <span class="lct en">Ride Ethiopia</span><span class="lct ti">ራይድ ኢትዮጵያ</span>
+            <span class="lcd en">Safe &amp; reliable taxis</span><span class="lcd ti">ዝተኣማምን ታክሲ</span>
+            <span class="mini-stores">
+              <a class="btn ghost sm magnetic" href="https://apps.apple.com/gb/app/ride-ethiopia-djibouti/id1375514824" target="_blank" rel="noopener">iPhone</a>
+              <a class="btn ghost sm magnetic" href="https://play.google.com/store/apps/details?id=com.multibrains.taxi.passenger.ridepassengeret" target="_blank" rel="noopener">Android</a>
+            </span>
+          </div>
+          <div class="link-card static">
+            <span class="ico">🐴</span>
+            <span class="lct en">Feres</span><span class="lct ti">ፈረስ</span>
+            <span class="lcd en">Popular local ride app</span><span class="lcd ti">ናይ ከባቢ ሕጹይ ኣፕ</span>
+            <span class="mini-stores">
+              <a class="btn ghost sm magnetic" href="https://apps.apple.com/gb/app/feres/id1477739364" target="_blank" rel="noopener">iPhone</a>
+              <a class="btn ghost sm magnetic" href="https://play.google.com/store/apps/details?id=com.feres.user&pcampaignid=web_share" target="_blank" rel="noopener">Android</a>
+            </span>
+          </div>
+          <div class="link-card static">
+            <span class="ico">🚕</span>
+            <span class="lct en">Yango</span><span class="lct ti">ያንጎ</span>
+            <span class="lcd en">International ride &amp; delivery</span><span class="lcd ti">ኣለምዓቀባዊ ራይድ</span>
+            <span class="mini-stores">
+              <a class="btn ghost sm magnetic" href="https://apps.apple.com/gb/app/yango-taxi-food-delivery/id1437157286" target="_blank" rel="noopener">iPhone</a>
+              <a class="btn ghost sm magnetic" href="https://play.google.com/store/apps/details?id=com.yandex.yango&pcampaignid=web_share" target="_blank" rel="noopener">Android</a>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel info-card" data-reveal>
+        <h3 class="en">📱 Useful Travel Apps &amp; Links</h3><h3 class="ti">📱 ሓጋዚ ኣፕስ ን ሊንክታት</h3>
+        <div class="grid-cards" style="margin-top:16px">
+          <a class="link-card magnetic" href="https://www.google.com/maps/place/Addis+Ababa" target="_blank" rel="noopener"><span class="ico">🗺️</span><span class="lct en">Google Maps</span><span class="lct ti">ጉግል ካርታ</span><span class="lcd en">Offline maps for Addis</span><span class="lcd ti">ናይ ኣዲስ ካርታ</span></a>
+          <a class="link-card magnetic" href="https://www.xe.com/currencyconverter/convert/?Amount=1&From=GBP&To=ETB" target="_blank" rel="noopener"><span class="ico">💱</span><span class="lct en">XE Currency</span><span class="lct ti">ሸርፊ ምልዋጥ</span><span class="lcd en">GBP → ETB converter</span><span class="lcd ti">ፓውንድ ናብ ብር</span></a>
+          <a class="link-card magnetic" href="https://www.booking.com/hotel/et/iconic-coworking.en-gb.html" target="_blank" rel="noopener"><span class="ico">🏨</span><span class="lct en">Iconic Hotel</span><span class="lct ti">ኣይኮኒክ ሆቴል</span><span class="lcd en">Recommended stay in Addis</span><span class="lcd ti">ዝምከር ሆቴል ኣዲስ</span></a>
+          <a class="link-card magnetic" href="https://www.airbnb.co.uk/addis-ababa-ethiopia/stays" target="_blank" rel="noopener"><span class="ico">🏠</span><span class="lct en">Airbnb Addis</span><span class="lct ti">ምሳር ቤት</span><span class="lcd en">Apartments &amp; homes</span><span class="lcd ti">ኣፓርትማ ን ቤቶቦ</span></a>
+          <a class="link-card magnetic" href="https://www.booking.com/city/et/addis-ababa.html" target="_blank" rel="noopener"><span class="ico">🏨</span><span class="lct en">Booking.com</span><span class="lct ti">ሆቴል ምሓዝ</span><span class="lcd en">Hotels in Addis Ababa</span><span class="lcd ti">ሆቴላት ኣዲስ ኣበባ</span></a>
+          <a class="link-card magnetic" href="https://www.tripadvisor.co.uk/Tourism-g293791-Addis_Ababa-Vacations.html" target="_blank" rel="noopener"><span class="ico">⭐</span><span class="lct en">TripAdvisor</span><span class="lct ti">ምኽሪ ጉዕዞ</span><span class="lcd en">Top things to do</span><span class="lcd ti">ዝሓሸ ቦታታት</span></a>
+          <a class="link-card magnetic" href="https://www.ride.com.et/" target="_blank" rel="noopener"><span class="ico">🚖</span><span class="lct en">Ride Ethiopia</span><span class="lct ti">ራይድ ኢትዮጵያ</span><span class="lcd en">Safe taxis in Addis</span><span class="lcd ti">ዝተኣማምን ታክሲ</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRESS -->
+  <section class="chapter" id="dress">
+    <div class="wrap-narrow">
+      <div class="eyebrow" data-reveal><span class="en">What to wear</span><span class="ti">እንታይ ክትክደኑ</span></div>
+      <h2 class="h-title" data-reveal style="margin-top:10px">
+        <span class="en">Dress to honour <span class="gold">each day</span></span>
+        <span class="ti">ንነፍሲ ወከፍ <span class="gold">መዓልቲ</span></span>
+      </h2>
+      <div class="dress-grid" data-reveal style="margin-top:34px">
+        <div class="dress-card">
+          <span class="dress-swatch" style="background:linear-gradient(135deg,#fff,#efe6d6)"></span>
+          <div class="d-lbl en">Day One · Covenant</div><div class="d-lbl ti">መዓልቲ ሓደ · ቃል-ኪዳን</div>
+          <div class="d-name en">All White</div><div class="d-name ti">ምሉእ ጻዕዳ</div>
+          <div class="d-note en">White traditional dress or all-white attire</div>
+          <div class="d-note ti">ጻዕዳ ባህላዊ ወይ ምሉእ ጻዕዳ</div>
+        </div>
+        <div class="dress-card">
+          <span class="dress-swatch" style="background:linear-gradient(135deg,#3a342c,#6b6258)"></span>
+          <div class="d-lbl en">Day Two · Main Wedding</div><div class="d-lbl ti">መዓልቲ ክልተ · ቀንዲ መርዓ</div>
+          <div class="d-name en">Smart Suit</div><div class="d-name ti">ምልኩዕ ሱፍ</div>
+          <div class="d-note en">Smart suit, or suit &amp; Zurya</div>
+          <div class="d-note ti">ሱፍ ወይ ሱፍን ዙርያን</div>
+        </div>
+        <div class="dress-card">
+          <span class="dress-swatch" style="background:linear-gradient(135deg,#8b5e3c,#c49a6c,#e8c99a)"></span>
+          <div class="d-lbl en">Day Three · Hamawti</div><div class="d-lbl ti">መዓልቲ ሰለስተ · ሓማውቲ</div>
+          <div class="d-name en">Traditional Kidan</div><div class="d-name ti">ባህላዊ ክዳን</div>
+          <div class="d-note en">Full Ethiopian traditional dress</div>
+          <div class="d-note ti">ምሉእ ኢትዮጵያዊ ባህላዊ ክዳን</div>
+        </div>
+      </div>
+      <div class="panel info-card" data-reveal style="margin-top:24px;text-align:center">
+        <p class="en" style="font-style:italic;color:var(--muted)">Questions about dress code? Message our WhatsApp assistant Bune — happy to help!</p>
+        <p class="ti" style="font-style:italic;color:var(--muted)">ብዛዕባ ኣከዳድና ሕቶ ኣለኩም? ናብ Bune WhatsApp ጽሓፉ!</p>
+        <div class="btn-row">
+          <a class="btn wa magnetic" href="https://wa.me/447445135152?text=Bune%20dress%20code" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3 1 2.6 1.1 2.7s1.9 2.9 4.6 4c1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1a2 2 0 0 0 .1-1.1c0-.1-.2-.2-.4-.3z"/></svg>
+            <span class="en">Ask Bune</span><span class="ti">ንቡነ ሕተት</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPA -->
+  <section class="chapter" id="spa">
+    <div class="wrap-narrow">
+      <div class="eyebrow" data-reveal><span class="en">Between celebrations</span><span class="ti">ኣብ ጽምብላት</span></div>
+      <h2 class="h-title" data-reveal style="margin-top:10px">
+        <span class="en">Spa &amp; <span class="gold">self-care</span> 💆</span>
+        <span class="ti">ስፓ ን <span class="gold">ምዕራፍ</span> 💆</span>
+      </h2>
+      <p class="lede" data-reveal style="margin-top:12px">
+        <span class="en">Addis Ababa has wonderful spas and wellness centres — perfect for relaxing between wedding events.</span>
+        <span class="ti">ኣዲስ ኣበባ ጽቡቕ ስፓ ን ወልነስ ማዕከናት ኣለዋ — ኣብ ጽምብላት ምዝናዕ ፍጹም።</span>
+      </p>
+      <div class="grid-cards" data-reveal style="margin-top:34px">
+        <a class="link-card magnetic" href="https://www.instagram.com/soreti_spa?igsh=YmdvdjV5NzlsZ2Vm" target="_blank" rel="noopener"><span class="ico">🌸</span><span class="lct en">Soreti Spa</span><span class="lct ti">ሶሬቲ ስፓ</span><span class="lcd en">Luxury spa in Addis · Instagram</span><span class="lcd ti">ናይ ቅንጦት ስፓ ኣዲስ</span></a>
+        <a class="link-card magnetic" href="https://www.instagram.com/bostondayspa?igsh=OHNuY3hyYXZ4eGww" target="_blank" rel="noopener"><span class="ico">💆</span><span class="lct en">Boston Day Spa</span><span class="lct ti">ቦስቶን ዳይ ስፓ</span><span class="lcd en">Full-service day spa · Instagram</span><span class="lcd ti">ምሉእ ናይ መዓልቲ ስፓ</span></a>
+        <a class="link-card magnetic" href="https://www.tripadvisor.co.uk/Attractions-g293791-Activities-c40-t255-Addis_Ababa.html" target="_blank" rel="noopener"><span class="ico">⭐</span><span class="lct en">Top Spas in Addis</span><span class="lct ti">ኣዋጋሚ ስፓ</span><span class="lcd en">TripAdvisor ranked</span><span class="lcd ti">TripAdvisor ሰሪዕዎም</span></a>
+        <a class="link-card magnetic" href="https://www.google.com/maps/search/spa+addis+ababa" target="_blank" rel="noopener"><span class="ico">💅</span><span class="lct en">Salons &amp; Beauty</span><span class="lct ti">ሳሎን ን ስኒት</span><span class="lcd en">Find local beauty spots</span><span class="lcd ti">ናይ ከባቢ ሰኒት</span></a>
+        <a class="link-card magnetic" href="https://www.google.com/maps/search/yoga+wellness+addis+ababa" target="_blank" rel="noopener"><span class="ico">🧘</span><span class="lct en">Yoga &amp; Wellness</span><span class="lct ti">ዮጋ ን ወልነስ</span><span class="lcd en">Mindfulness studios</span><span class="lcd ti">ናይ ዮጋ ክፍሊ</span></a>
+        <a class="link-card magnetic" href="https://www.booking.com/hotel/et/iconic-coworking.en-gb.html" target="_blank" rel="noopener"><span class="ico">🏨</span><span class="lct en">Iconic Hotel</span><span class="lct ti">ኣይኮኒክ ሆቴል</span><span class="lcd en">Recommended stay in Addis</span><span class="lcd ti">ዝምከር ሆቴል ኣዲስ</span></a>
+      </div>
+      <div class="panel info-card" data-reveal style="margin-top:24px">
+        <h3 class="en">💡 Insider Tip</h3><h3 class="ti">💡 ምኽሪ</h3>
+        <p class="en">Book spa treatments in advance. Top hotels like <em>Sheraton Addis</em>, <em>Hilton</em>, and <em>Hyatt Regency</em> offer day-pass access to their facilities — even for non-guests.</p>
+        <p class="ti">ቅድሚ ጽምብል ቦታ ሕዙ። <em>Sheraton Addis</em>፡ <em>Hilton</em>፡ <em>Hyatt Regency</em> ዝኣመሰሉ ሆቴላት ናይ መዓልቲ ኣፍደገ ይህቡ።</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONNECT -->
+  <section class="chapter" id="connect">
+    <div class="wrap-narrow">
+      <div class="eyebrow" data-reveal><span class="en">Stay close</span><span class="ti">ቀረባ ጽንሑ</span></div>
+      <h2 class="h-title" data-reveal style="margin-top:10px">
+        <span class="en">Stay <span class="gold">connected</span> 📱</span>
+        <span class="ti">ኣብ <span class="gold">ርክብ</span> ጽንሑ 📱</span>
+      </h2>
+
+      <div class="panel callout" data-reveal style="margin-top:34px">
+        <p class="en" style="line-height:1.85;color:var(--ink-soft)">
+          <strong class="bune-tag">Groups, live updates &amp; your AI wedding assistant</strong><br><br>
+          Ask the AI for anything you need! Just type the name <strong>'Bune'</strong> followed by what you are looking for, such as the venue address or contact information.
+          <span class="tip">✦ Example: "Bune, address?"<br>✦ Example: "Bune, contact?"</span>
+        </p>
+        <p class="ti" style="line-height:1.85;color:var(--ink-soft)">
+          <strong class="bune-tag">ናይ ዕላል ጉጅለታት፣ እዋናዊ ሓበሬታን ናይ መርዓ AI ሓጋዚትኩምን</strong><br><br>
+          ንዝኾነ ዘድልየኩም ሓበሬታ ነዛ AI ሕተትዋ! ጥራይ <strong>'Bune'</strong> ኢልኩም ጸውዑዋ፥ ድሕሪኡ ድማ ነቲ ዝደለኹሞ ከም ኣድራሻ ወይ ናይ ርክብ ሓበሬታ ሕተቱ።
+          <span class="tip">✦ ንኣብነት: "Bune, address?"<br>✦ ንኣብነት: "Bune, contact?"</span>
+        </p>
+      </div>
+
+      <div class="panel info-card" data-reveal>
+        <h3 class="en">💬 Join the Wedding Group</h3><h3 class="ti">💬 ኣብ ጉጅለ እተዉ</h3>
+        <p class="en">Live updates, venue directions, last-minute changes and shared moments — all in one WhatsApp group for wedding guests.</p>
+        <p class="ti">ቀጥታ ሓበሬታ፡ መገዲ ቦታ፡ ናይ መወዳእታ ለውጢ — ኣብ ሓደ WhatsApp ጉጅለ ናይ መርዓ እንጋዳ።</p>
+        <div class="btn-row left">
+          <a class="btn magnetic" href="https://chat.whatsapp.com/IdNgp7NsIQ96SuJ69Y4RZJ?mode=gi_t" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" style="fill:#fff8ea"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3 1 2.6 1.1 2.7s1.9 2.9 4.6 4c1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1a2 2 0 0 0 .1-1.1c0-.1-.2-.2-.4-.3z"/></svg>
+            <span class="en">Join WhatsApp Group</span><span class="ti">ናብ ጉጅለ እተዉ</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="panel info-card" data-reveal>
+        <h3 class="en">🤖 Meet Bune — Your Wedding Assistant</h3><h3 class="ti">🤖 ምስ Bune ተላለዩ</h3>
+        <p class="en">Bune is our friendly WhatsApp AI assistant. Ask anything about the wedding — venues, timings, dress code, directions, Ethiopian traditions — any time, day or night. Available in English &amp; Tigrinya.</p>
+        <p class="ti">Bune ኣብ WhatsApp እትርከብ ምሕዝነታዊት ናይ AI ሓጋዚትና እያ። ብዛዕባ እቲ መርዓ ዝኾነ ሕቶ ሕተትዋ — ቦታታት፡ ሰዓታት፡ ዓይነት ክዳን፡ መምርሒ መገዲ፡ ከምኡ'ውን ኢትዮጵያዊ ባህልታት — ቀትሪ ይኹን ለይቲ። ብእንግሊዝኛን ትግርኛን ትርከብ።</p>
+        <div class="btn-row left">
+          <a class="btn wa magnetic" href="https://wa.me/447445135152?text=Bune%20hello" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3 1 2.6 1.1 2.7s1.9 2.9 4.6 4c1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1a2 2 0 0 0 .1-1.1c0-.1-.2-.2-.4-.3z"/></svg>
+            <span class="en">Chat with Bune</span><span class="ti">ምስ ቡነ ተዛተዩ</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAMILIES -->
+  <section class="chapter" id="families">
+    <div class="wrap" style="text-align:center">
+      <div class="rule"><span class="ln"></span><span class="seal-min" data-seal></span><span class="ln r"></span></div>
+      <div class="eyebrow" data-reveal>
+        <span class="en">With honour, the families invite you</span>
+        <span class="ti">ኣክበርትኹም</span>
+      </div>
+      <div class="families" data-reveal>
+        <div class="fam-col">
+          <div class="h en">Groom's Family</div><div class="h ti">ስድራ መርዓዊ</div>
+          <div class="names en">Mr. Solomon G/zgiher<br>Mrs. Azeb Libanos</div>
+          <div class="names ti">ኣ/ቶ ሰሎሙን ገ/ዝጊሄር<br>ወ/ሮ ኣዜብ ሊባኖስ</div>
+        </div>
+        <div class="fam-col">
+          <div class="h en">Bride's Family</div><div class="h ti">ስድራ መርዓት</div>
+          <div class="names en">Mr. Daniel A/mariam<br>Mrs. Azeb Mogos<br>Mr. Mogos Zer'a</div>
+          <div class="names ti">ኣ/ቶ ዳኒኤል ዓ/ማሪያም<br>ወ/ሮ ኣዜብ መጎስ<br>ኣ/ቶ መጎሰ ዘርአ</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="seal-min" data-seal></div>
+    <div class="f-line">
+      <span class="en">Nrayo &amp; Melat</span><span class="ti">ንርኣዮ &amp; ሜላት</span>
+    </div>
+    <div class="f-sub">
+      <span class="en">Addis Ababa · Ethiopia · 1 – 4 August 2026</span>
+      <span class="ti">ኣዲስ ኣበባ · ኢትዮጵያ · 1 – 4 ነሓሰ 2026</span>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ DAY DETAIL OVERLAY ============ -->
+<div id="dayView" aria-hidden="true">
+  <div class="day-top">
+    <button class="day-back" id="dayBack">
+      <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="en">Back</span><span class="ti">ተመለስ</span>
+    </button>
+    <span class="mono">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="44" fill="none" stroke="#c9a24b" stroke-width="2"/>
+        <text x="50" y="62" text-anchor="middle" font-family="Fraunces,serif" font-size="28" fill="#9b7522">N&amp;M</text>
+      </svg>
+    </span>
+  </div>
+  <div class="wrap-narrow" id="dayContent" style="padding-bottom:60px"></div>
+</div>
+
+<!-- shared seal template -->
+<template id="sealTpl">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#c9a24b" stroke-width="2"/>
+    <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(201,162,75,.45)" stroke-width="1"/>
+    <text x="50" y="61" text-anchor="middle" font-family="Fraunces,serif" font-size="24" fill="#9b7522">N&amp;M</text>
+  </svg>
+</template>
+
+<!-- ============ LIBRARIES ============ -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/split-type@0.3.4/umd/index.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+/* ====================================================================
+   STATE / HELPERS
+   ==================================================================== */
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE_POINTER = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+const $  = (s,c=document)=>c.querySelector(s);
+const $$ = (s,c=document)=>Array.from((c||document).querySelectorAll(s));
+
+/* fill ornamental seals from template */
+const sealTpl = $('#sealTpl').content;
+$$('[data-seal]').forEach(el=>el.appendChild(sealTpl.cloneNode(true)));
+
+/* ---- LANGUAGE ---- */
+function setLang(l){
+  document.body.classList.remove('lang-en','lang-ti');
+  document.body.classList.add('lang-'+l);
+  document.documentElement.lang = (l==='ti'?'ti':'en');
+  $('#btnEn').classList.toggle('on', l==='en');
+  $('#btnTi').classList.toggle('on', l==='ti');
+  if(window.ScrollTrigger){ ScrollTrigger.refresh(); }
+}
+window.setLang = setLang;
+
+/* ====================================================================
+   COUNTDOWN  (preserves original target: 1 Aug 2026, 08:00 UTC)
+   ==================================================================== */
+const TARGET = new Date(Date.UTC(2026,7,1,8,0,0));
+const cdUnits = [
+  {k:'dd', en:'Days', ti:'መዓልቲ'},
+  {k:'hh', en:'Hours', ti:'ሰዓት'},
+  {k:'mm', en:'Min', ti:'ደቒቕ'},
+  {k:'ss', en:'Sec', ti:'ካልኢት'}
+];
+let cdBuilt = false, cdPrev = {};
+function buildCountdown(){
+  const wrap = $('#countdown');
+  wrap.innerHTML = cdUnits.map(u=>
+    `<div class="cd-box"><span class="num" data-k="${u.k}">--</span>`+
+    `<span class="lbl"><span class="en">${u.en}</span><span class="ti">${u.ti}</span></span></div>`
+  ).join('');
+  cdBuilt = true;
+}
+function tickCountdown(){
+  if(!cdBuilt) buildCountdown();
+  let diff = Math.max(0, Math.floor((TARGET - new Date())/1000));
+  const dd = Math.floor(diff/86400); diff -= dd*86400;
+  const hh = Math.floor(diff/3600);  diff -= hh*3600;
+  const mm = Math.floor(diff/60);    const ss = diff - mm*60;
+  const vals = {dd, hh, mm, ss};
+  cdUnits.forEach(u=>{
+    const el = $('.num[data-k="'+u.k+'"]');
+    const v = String(vals[u.k]).padStart(2,'0');
+    if(el.textContent !== v){
+      el.textContent = v;
+      if(cdPrev[u.k]!==undefined && !REDUCED){
+        el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip');
+      }
+      cdPrev[u.k] = v;
+    }
+  });
+}
+buildCountdown(); tickCountdown(); setInterval(tickCountdown, 1000);
+
+/* ====================================================================
+   DAY DATA  (preserved verbatim, incl. map queries + WhatsApp + rides)
+   ==================================================================== */
+const DAYS = {
+  1:{tag_en:'Day One · The Covenant Day',tag_ti:'መዓልቲ ሓደ · ዕለት ቃል-ኪዳን',
+     name_en:'The Covenant Day',name_ti:'ዕለት ቃል-ኪዳን',
+     date_en:'Saturday, 1 August 2026',date_ti:'ቀዳም 1 ነሓሰ 2026',time:'11:00 AM',
+     venue_en:'Union Restaurant & Cocktail Bar',venue_ti:'Union Restaurant & Cocktail Bar',
+     dress_en:'White traditional, or all white',dress_ti:'ጻዕዳ ባህላዊ፡ ወይ ምሉእ ጻዕዳ',
+     addr_en:'Bus Station, Africa Ave, Addis Ababa · 2Q57+P2',addr_ti:'ቡስ ስቴሽን፡ ኣፍሪካ ጎደና · 2Q57+P2',
+     q:'Union Restaurant Cocktail Bar Addis Ababa Ethiopia'},
+  2:{tag_en:'Day Two · Main Wedding',tag_ti:'መዓልቲ ክልተ · ቀንዲ መርዓ',
+     name_en:'Main Wedding Celebration',name_ti:'ቀንዲ መዓልቲ መርዓ',
+     date_en:'Sunday, 2 August 2026',date_ti:'ሰንበት 2 ነሓሰ 2026',time:'5:00 PM',
+     venue_en:'De Leopol Hotel',venue_ti:'ዲ ሊዮፖል ሆቴል',
+     dress_en:'Smart suit, or suit & Zurya',dress_ti:'ምልኩዕ ሱፍ፡ ወይ ሱፍን ዙርያን',
+     addr_en:'De Leopol Hotel, Addis Ababa · 2Q5F+V2',addr_ti:'ዲ ሊዮፖል ሆቴል · 2Q5F+V2',
+     q:'De Leopol Hotel Addis Ababa Ethiopia'},
+  3:{tag_en:"Day Three · In-Laws' Day",tag_ti:'መዓልቲ ሰለስተ · ሓማውቲ',
+     name_en:'Hamawti',name_ti:'ሓማውቲ',
+     date_en:'Tuesday, 4 August 2026',date_ti:'ሰሉስ 4 ነሓሰ 2026',time:'4:00 PM',
+     venue_en:'Hebir Ethiopia Cultural Restaurant, Bole',venue_ti:'ህብር ኢትዮጲያ ባህላዊ ሬስቶራንት፡ ቦሌ',
+     dress_en:'Traditional Kidan',dress_ti:'ባህላዊ ክዳን',
+     addr_en:'Africa Ave, Bole, Addis Ababa · XQRM+FM',addr_ti:'ኣፍሪካ ጎደና፡ ቦሌ · XQRM+FM',
+     q:'Hebir Ethiopia Cultural Restaurant Bole Addis Ababa'}
+};
+
+const WA_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3 1 2.6 1.1 2.7s1.9 2.9 4.6 4c1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1a2 2 0 0 0 .1-1.1c0-.1-.2-.2-.4-.3z"/></svg>';
+
+let _lmap = null;
+function showDay(n){
+  const d = DAYS[n];
+  const mapLink = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.q);
+  $('#dayContent').innerHTML = `
+    <div class="day-detail-hero">
+      <div class="tag en">${d.tag_en}</div><div class="tag ti">${d.tag_ti}</div>
+      <div class="name en">${d.name_en}</div><div class="name ti">${d.name_ti}</div>
+    </div>
+    <div class="rule"><span class="ln"></span><span class="seal-min" data-seal></span><span class="ln r"></span></div>
+    <div class="detail-row">
+      <div class="detail-box"><div class="k en">Date</div><div class="k ti">ዕለት</div>
+        <div class="v en">${d.date_en}</div><div class="v ti">${d.date_ti}</div></div>
+      <div class="detail-box"><div class="k en">Time</div><div class="k ti">ሰዓት</div>
+        <div class="v">${d.time}</div></div>
+    </div>
+    <div class="detail-box" style="margin:14px 0"><div class="k en">Venue</div><div class="k ti">ቦታ</div>
+      <div class="v en">${d.venue_en}</div><div class="v ti">${d.venue_ti}</div></div>
+    <div class="detail-box" style="margin:14px 0"><div class="k en">Dress Code</div><div class="k ti">ኣከዳድና</div>
+      <div class="v en">${d.dress_en}</div><div class="v ti">${d.dress_ti}</div></div>
+    <div class="mapcard">
+      <div class="map-tag"><span class="en">Venue location</span><span class="ti">ቦታ</span></div>
+      <div class="mapframe" id="daymap"></div>
+    </div>
+    <div class="addr en">${d.addr_en}</div><div class="addr ti">${d.addr_ti}</div>
+    <div class="btn-row">
+      <a class="btn magnetic" href="${mapLink}" target="_blank" rel="noopener"><span class="en">📍 Open in Google Maps</span><span class="ti">📍 ኣብ Google Maps ክፈት</span></a>
+      <a class="btn ghost magnetic" href="https://www.ride.com.et/" target="_blank" rel="noopener"><span class="en">🚖 Ride Ethiopia</span><span class="ti">🚖 Ride</span></a>
+      <a class="btn ghost magnetic" href="https://apps.apple.com/gb/app/feres/id1477739364" target="_blank" rel="noopener"><span class="en">🐴 Feres (iPhone)</span><span class="ti">🐴 ፈረስ iPhone</span></a>
+      <a class="btn ghost magnetic" href="https://play.google.com/store/apps/details?id=com.feres.user&pcampaignid=web_share" target="_blank" rel="noopener"><span class="en">🐴 Feres (Android)</span><span class="ti">🐴 ፈረስ Android</span></a>
+      <a class="btn ghost magnetic" href="https://apps.apple.com/gb/app/yango-taxi-food-delivery/id1437157286" target="_blank" rel="noopener"><span class="en">🚕 Yango (iPhone)</span><span class="ti">🚕 ያንጎ iPhone</span></a>
+      <a class="btn ghost magnetic" href="https://play.google.com/store/apps/details?id=com.yandex.yango&pcampaignid=web_share" target="_blank" rel="noopener"><span class="en">🚕 Yango (Android)</span><span class="ti">🚕 ያንጎ Android</span></a>
+    </div>
+    <div class="btn-row">
+      <a class="btn wa magnetic" href="https://wa.me/447445135152?text=Bune%20${encodeURIComponent(d.name_en)}" target="_blank" rel="noopener">
+        ${WA_SVG}<span class="en">Ask Bune about this day</span><span class="ti">ብዛዕባ እዛ መዓልቲ ንቡነ ሕተት</span></a>
+    </div>`;
+  $$('[data-seal]', $('#dayContent')).forEach(el=>el.appendChild(sealTpl.cloneNode(true)));
+  bindMagnetic($('#dayContent'));
+
+  const dv = $('#dayView');
+  dv.classList.add('open'); dv.setAttribute('aria-hidden','false');
+  dv.scrollTop = 0;
+  if(window.__lenis) window.__lenis.stop();
+  document.body.classList.add('lock');
+  if(!REDUCED && window.gsap){
+    gsap.from('#dayContent > *',{opacity:0,y:26,duration:.7,stagger:.05,ease:'power3.out',delay:.15});
+  }
+  setTimeout(()=>initDayMap(d.q), 250);
+}
+window.showDay = showDay;
+
+function closeDay(){
+  const dv = $('#dayView');
+  dv.classList.remove('open'); dv.setAttribute('aria-hidden','true');
+  document.body.classList.remove('lock');
+  if(window.__lenis) window.__lenis.start();
+}
+$('#dayBack').addEventListener('click', closeDay);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('#dayView').classList.contains('open')) closeDay(); });
+
+/* ---- LEAFLET MAP (luxury light basemap + gold marker + geocoding) ---- */
+function initDayMap(query){
+  if(_lmap){ _lmap.remove(); _lmap=null; }
+  const el = $('#daymap'); if(!el) return;
+  const addis = [9.0192, 38.7525];
+  _lmap = L.map('daymap',{scrollWheelZoom:false, zoomControl:true, attributionControl:true}).setView(addis,13);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
+    attribution:'&copy; OpenStreetMap, &copy; CARTO', subdomains:'abcd', maxZoom:20
+  }).addTo(_lmap);
+  const goldIcon = L.divIcon({className:'', iconSize:[30,30], iconAnchor:[15,30], html:
+    '<div style="width:28px;height:28px;background:linear-gradient(135deg,#e3c787,#c9a24b,#9b7522);'+
+    'border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fffdf7;'+
+    'box-shadow:0 4px 12px rgba(155,117,34,.55)"></div>'});
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(query),{headers:{'Accept-Language':'en'}})
+    .then(r=>r.json()).then(data=>{
+      if(data && data[0]){
+        const lat=parseFloat(data[0].lat), lon=parseFloat(data[0].lon);
+        _lmap.setView([lat,lon],16);
+        L.marker([lat,lon],{icon:goldIcon}).addTo(_lmap)
+          .bindPopup('<b>'+data[0].display_name.split(',')[0]+'</b>').openPopup();
+      } else {
+        L.marker(addis,{icon:goldIcon}).addTo(_lmap).bindPopup('<b>Addis Ababa</b><br>Use the Google Maps button below').openPopup();
+      }
+    }).catch(()=>{ L.marker(addis,{icon:goldIcon}).addTo(_lmap).bindPopup('<b>Addis Ababa</b>').openPopup(); });
+}
+
+/* ====================================================================
+   MAGNETIC BUTTONS  +  CURSOR GLOW  +  TILT
+   ==================================================================== */
+function bindMagnetic(scope){
+  if(REDUCED || !FINE_POINTER || !window.gsap) return;
+  $$('.magnetic', scope).forEach(btn=>{
+    if(btn.__mag) return; btn.__mag = true;
+    const xTo = gsap.quickTo(btn,'x',{duration:.5,ease:'power3'});
+    const yTo = gsap.quickTo(btn,'y',{duration:.5,ease:'power3'});
+    btn.addEventListener('mousemove', e=>{
+      const r = btn.getBoundingClientRect();
+      xTo((e.clientX - (r.left+r.width/2))*0.32);
+      yTo((e.clientY - (r.top +r.height/2))*0.4);
+    });
+    btn.addEventListener('mouseleave', ()=>{ xTo(0); yTo(0); });
+  });
+}
+
+function bindTilt(){
+  if(REDUCED || !FINE_POINTER) return;
+  $$('[data-tilt]').forEach(card=>{
+    card.addEventListener('mousemove', e=>{
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left)/r.width, py = (e.clientY - r.top)/r.height;
+      card.style.setProperty('--mx', (px*100)+'%');
+      card.style.setProperty('--my', (py*100)+'%');
+      const rx = (py-0.5)*-7, ry = (px-0.5)*9;
+      card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    card.addEventListener('mouseleave', ()=>{ card.style.transform='perspective(900px) rotateX(0) rotateY(0)'; });
+  });
+}
+
+function initCursor(){
+  if(REDUCED || !FINE_POINTER || !window.gsap) return;
+  const g = $('#cursorGlow'); g.classList.add('on');
+  const xTo = gsap.quickTo(g,'x',{duration:.6,ease:'power3'});
+  const yTo = gsap.quickTo(g,'y',{duration:.6,ease:'power3'});
+  window.addEventListener('mousemove', e=>{ xTo(e.clientX); yTo(e.clientY); });
+}
+
+/* ====================================================================
+   THREE.JS GOLD DUST FIELD
+   ==================================================================== */
+function initDust(){
+  if(REDUCED || !window.THREE) return;
+  const canvas = $('#dust');
+  let renderer, scene, camera, points, raf, mouseX=0, mouseY=0;
+  try{ renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true}); }
+  catch(e){ return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 1, 1000);
+  camera.position.z = 360;
+
+  const COUNT = innerWidth < 700 ? 240 : 460;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(COUNT*3);
+  const spd = new Float32Array(COUNT);
+  for(let i=0;i<COUNT;i++){
+    pos[i*3]   = (Math.random()-0.5)*900;
+    pos[i*3+1] = (Math.random()-0.5)*700;
+    pos[i*3+2] = (Math.random()-0.5)*500;
+    spd[i] = 0.15 + Math.random()*0.5;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+
+  // soft round golden sprite
+  const c = document.createElement('canvas'); c.width=c.height=64;
+  const ctx = c.getContext('2d');
+  const grd = ctx.createRadialGradient(32,32,0,32,32,32);
+  grd.addColorStop(0,'rgba(231,202,138,0.95)');
+  grd.addColorStop(0.4,'rgba(201,162,75,0.55)');
+  grd.addColorStop(1,'rgba(201,162,75,0)');
+  ctx.fillStyle=grd; ctx.fillRect(0,0,64,64);
+  const tex = new THREE.CanvasTexture(c);
+  const mat = new THREE.PointsMaterial({size:7, map:tex, transparent:true, depthWrite:false,
+    blending:THREE.AdditiveBlending, opacity:.9});
+  points = new THREE.Points(geo, mat);
+  scene.add(points);
+
+  window.addEventListener('mousemove', e=>{ mouseX=(e.clientX/innerWidth-0.5); mouseY=(e.clientY/innerHeight-0.5); });
+  function resize(){ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); }
+  resize(); window.addEventListener('resize', resize);
+
+  function loop(){
+    const p = geo.attributes.position.array;
+    for(let i=0;i<COUNT;i++){
+      p[i*3+1] += spd[i];                       // drift up
+      p[i*3]   += Math.sin((p[i*3+1]+i)*0.004)*0.18; // gentle sway
+      if(p[i*3+1] > 350){ p[i*3+1] = -350; p[i*3] = (Math.random()-0.5)*900; }
+    }
+    geo.attributes.position.needsUpdate = true;
+    points.rotation.y += 0.0004;
+    camera.position.x += (mouseX*40 - camera.position.x)*0.03;
+    camera.position.y += (-mouseY*30 - camera.position.y)*0.03;
+    camera.lookAt(scene.position);
+    renderer.render(scene,camera);
+    raf = requestAnimationFrame(loop);
+  }
+  loop();
+  canvas.classList.add('on');
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden){ cancelAnimationFrame(raf); } else { loop(); }
+  });
+}
+
+/* ====================================================================
+   SMOOTH SCROLL + SCROLLTRIGGER + REVEALS
+   ==================================================================== */
+function initScroll(){
+  if(window.gsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+  // Lenis
+  if(!REDUCED && window.Lenis){
+    const lenis = new Lenis({ lerp:0.085, wheelMultiplier:0.95, smoothWheel:true });
+    window.__lenis = lenis;
+    lenis.stop(); // locked until entry
+    lenis.on('scroll', ()=>{ if(window.ScrollTrigger) ScrollTrigger.update(); });
+    gsap.ticker.add(t=>lenis.raf(t*1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  // nav anchor links via Lenis
+  $$('.nav-links a, #navMono').forEach(a=>{
+    a.addEventListener('click', e=>{
+      const id = a.getAttribute('href');
+      if(a.id==='navMono'){ e.preventDefault(); scrollToTarget(0); return; }
+      if(id && id.startsWith('#')){ e.preventDefault(); scrollToTarget($(id)); }
+    });
+  });
+  function scrollToTarget(t){
+    if(window.__lenis){ window.__lenis.scrollTo(t,{offset:t?-10:0,duration:1.3}); }
+    else { (t===0?window:t).scrollTo ? window.scrollTo({top:t?t.offsetTop:0,behavior:'smooth'}) : t.scrollIntoView({behavior:'smooth'}); }
+  }
+
+  // scroll progress bar + nav state
+  const bar = $('#scrollbar'), nav = $('#topnav');
+  function onScroll(){
+    const h = document.documentElement;
+    const p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+    bar.style.width = (p*100)+'%';
+    nav.classList.toggle('solid', h.scrollTop > 80);
+  }
+  (window.__lenis ? window.__lenis.on('scroll', onScroll) : window.addEventListener('scroll', onScroll));
+  onScroll();
+
+  if(REDUCED || !window.gsap){ return; }
+
+  // generic reveals (exclude hero internals — handled by entrance timeline)
+  $$('[data-reveal]').forEach(el=>{
+    if(el.closest('#hero')) return;
+    gsap.from(el,{opacity:0,y:40,duration:1,ease:'power3.out',
+      scrollTrigger:{trigger:el,start:'top 86%'}});
+  });
+
+  // section title underlines via split (text splitting on visible language)
+  // hero name char split handled in entrance.
+
+  // parallax elements
+  $$('[data-parallax]').forEach(el=>{
+    const amt = parseFloat(el.getAttribute('data-parallax'))||0.15;
+    gsap.to(el,{yPercent: amt*100*-1, ease:'none',
+      scrollTrigger:{trigger:el.closest('section')||el,start:'top bottom',end:'bottom top',scrub:true}});
+  });
+
+  // hero glow parallax + fade as you scroll past hero
+  gsap.to('#heroGlow',{scale:1.25,opacity:.5,ease:'none',
+    scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+  gsap.to('.hero-inner',{y:-60,opacity:.0,ease:'none',
+    scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+
+  // timeline progress fill
+  gsap.to('#tlFill',{height:'100%',ease:'none',
+    scrollTrigger:{trigger:'#timeline .tl-cards',start:'top 70%',end:'bottom 70%',scrub:true}});
+
+  // monogram subtle float
+  gsap.to('#heroMono',{y:10,duration:3,ease:'sine.inOut',yoyo:true,repeat:-1});
+}
+
+/* ====================================================================
+   ENTRANCE (after envelope opens)
+   ==================================================================== */
+let entered = false;
+function enterSite(){
+  if(entered) return; entered = true;
+  document.body.classList.remove('lock');
+  $('#topnav').classList.add('show');
+  $('#dust').classList.add('on');
+  if(window.__lenis) window.__lenis.start();
+
+  if(REDUCED || !window.gsap){ return; }
+
+  const tl = gsap.timeline({delay:.15});
+  // monogram + ornaments
+  tl.from('#heroMono',{opacity:0,scale:.6,duration:1.1,ease:'power3.out'});
+  tl.from('.hero-eyebrow',{opacity:0,y:18,duration:.8,ease:'power2.out'},'-=.5');
+
+  // text-splitting on the visible-language hero names
+  const lang = document.body.classList.contains('lang-ti') ? 'ti' : 'en';
+  const nameTargets = $$('.hero-names [data-split] .'+lang);
+  let splitChars = [];
+  if(window.SplitType){
+    nameTargets.forEach(t=>{ const s = new SplitType(t,{types:'chars'}); splitChars.push(...s.chars); });
+  }
+  if(splitChars.length){
+    gsap.set(nameTargets,{opacity:1});
+    tl.from(splitChars,{yPercent:120,opacity:0,duration:.9,stagger:.03,ease:'power4.out'},'-=.3');
+  } else {
+    tl.from('.hero-names .ln1,.hero-names .ln2',{opacity:0,y:40,duration:1,stagger:.12,ease:'power4.out'},'-=.3');
+  }
+  tl.from('.hero-amp',{opacity:0,scale:.5,duration:.7,ease:'back.out(2)'},'-=.6');
+  tl.from('.hero-names .nick',{opacity:0,duration:.7,ease:'power2.out'},'-=.4');
+  tl.from('.hero-verse',{opacity:0,y:24,duration:1,ease:'power2.out'},'-=.4');
+  tl.from('.hero-date',{opacity:0,y:18,duration:.8,ease:'power2.out'},'-=.6');
+  tl.from('.scroll-cue',{opacity:0,duration:1,ease:'power2.out'},'-=.3');
+}
+
+/* ====================================================================
+   ENVELOPE CHOREOGRAPHY
+   ==================================================================== */
+function openEnvelope(){
+  const env = $('#envelope');
+  if(env.classList.contains('open')) return;
+  env.classList.add('open');                 // CSS drives flap + wax (fallback)
+  const stage = $('#stage');
+  // cinematic lift + fade of the whole stage, then reveal site
+  const dur = REDUCED ? 0 : 1500;
+  if(!REDUCED && window.gsap){
+    gsap.timeline({delay:.9})
+      .to('.env-letter',{y:'-26%',scale:1.04,duration:.9,ease:'power2.inOut'},0)
+      .to('#envelope',{y:-30,scale:1.08,duration:1.1,ease:'power2.in'},0.3)
+      .to('#stage',{opacity:0,duration:.9,ease:'power2.inOut',
+        onComplete:()=>{ stage.classList.add('gone'); enterSite(); }},0.7);
+  } else {
+    setTimeout(()=>{ stage.classList.add('gone'); enterSite(); }, dur+100);
+  }
+}
+$('#envelope').addEventListener('click', openEnvelope);
+$('#envelope').addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openEnvelope(); }});
+
+/* ====================================================================
+   LOADER -> STAGE
+   ==================================================================== */
+function runLoader(done){
+  const loader = $('#loader');
+  if(REDUCED || !window.gsap){
+    setTimeout(()=>{ loader.classList.add('gone'); done(); }, 500);
+    return;
+  }
+  const tl = gsap.timeline();
+  tl.to('.loader-mono path,.loader-mono circle,.loader-mono line',
+      {strokeDashoffset:0,duration:1.5,stagger:.08,ease:'power2.inOut'})
+    .to('.loader-mono text',{opacity:1,duration:.6,ease:'power2.out'},'-=.6')
+    .to('.loader-word',{opacity:1,duration:.6},'-=.6')
+    .to('.loader-bar i',{width:'100%',duration:1.1,ease:'power1.inOut'},'-=1.4')
+    .to(loader,{opacity:0,duration:.9,ease:'power2.inOut',
+      onComplete:()=>{ loader.classList.add('gone'); done(); }},'+=.2');
+}
+
+/* ====================================================================
+   BOOT
+   ==================================================================== */
+window.addEventListener('load', ()=>{
+  initScroll();
+  initCursor();
+  bindTilt();
+  bindMagnetic(document);
+  initDust();
+  runLoader(()=>{
+    // stage (envelope) is already visible behind loader; nothing else needed
+    if(window.ScrollTrigger) ScrollTrigger.refresh();
+  });
+});
+</script>
+</body>
+</html>
